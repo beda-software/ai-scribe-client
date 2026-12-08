@@ -52,10 +52,10 @@ attached to a form on React Native (`AttachWav`) and where messages are stored.
 
 `@beda.software/ai-scribe-client/commands` (also re-exported from the package root).
 
-| Area            | What it does                                                                                                                                                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `detectCommand` | Sends a text and the commands on offer to the AI scribe service's `/v3/detect-command`; returns the commands said, in order, each as its payload merged with the said parameters. |
-| `pickOption`    | Sends a text and the options on offer to the AI scribe service's `/v3/pick-option`; returns the values of the options the text refers to (zero or one).                           |
+| Area            | What it does                                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `detectCommand` | Sends a text and the commands on offer to the AI scribe service's `/v3/detect-command`; returns the commands said, in order, each as its payload merged with the said parameters.                      |
+| `pickOption`    | Sends a text and the options on offer to the AI scribe service's `/v3/pick-option`; returns the values of the options the text refers to: zero or one, or with `multiple` several, in the order named. |
 
 A command's `payload` is echoed back and never sent to the model, so it carries the `action` to run, which every payload
 needs; a parameter may not reuse a payload key. The app decides which commands to offer and runs the ones returned, in
