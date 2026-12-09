@@ -6,12 +6,9 @@ import type { Service } from '../types.js';
 import { pickOption } from './pick-option.js';
 
 describe('pickOption', () => {
-    it.each([
-        { multiple: undefined, sent: {} },
-        { multiple: true, sent: { multiple: true } },
-    ])(
-        'posts the text, options and multiple=$multiple to v3 and returns the reply as given',
-        async ({ multiple, sent }) => {
+    it.each([undefined, { multiple: true }, { action: 'open' }])(
+        'posts the text, options and settings %o to v3 and returns the reply as given',
+        async (settings) => {
             const requests: AxiosRequestConfig[] = [];
             const text = 'the second one';
             const options = [
@@ -27,9 +24,11 @@ describe('pickOption', () => {
                 return success(reply);
             }) as Service;
 
-            const response = await pickOption(service, text, options, multiple);
+            const response = await pickOption(service, text, options, settings);
             expect(response).toEqual(success(reply));
-            expect(requests).toEqual([{ method: 'POST', url: '/v3/pick-option', data: { text, options, ...sent } }]);
+            expect(requests).toEqual([
+                { method: 'POST', url: '/v3/pick-option', data: { text, options, ...settings } },
+            ]);
         },
     );
 });
