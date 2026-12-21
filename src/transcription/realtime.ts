@@ -14,6 +14,7 @@ export interface RealtimeOptions {
     model?: string;
     language?: string;
     silenceMs?: number;
+    prompt?: string;
 }
 
 export interface RealtimeSession {
@@ -33,6 +34,7 @@ export async function connectRealtime({
     model = DEFAULT_MODEL,
     language = DEFAULT_LANGUAGE,
     silenceMs = DEFAULT_SILENCE_MS,
+    prompt,
 }: RealtimeOptions): Promise<RealtimeSession> {
     const eventHandlers = new Set<(event: RealtimeEvent) => void>();
     const emit = (event: RealtimeEvent): void => {
@@ -68,7 +70,7 @@ export async function connectRealtime({
         socket.close();
     }, CONFIGURE_TIMEOUT_MS);
 
-    socket.onopen = () => socket.send(JSON.stringify(buildSessionUpdate(model, language, silenceMs)));
+    socket.onopen = () => socket.send(JSON.stringify(buildSessionUpdate(model, language, silenceMs, prompt)));
     socket.onmessage = (message: MessageEvent) => {
         let event: RealtimeEvent;
         try {
@@ -115,7 +117,7 @@ export async function connectRealtime({
 }
 
 // Transcription only: the model's responses are never read, so it isn't asked for any.
-function buildSessionUpdate(model: string, language: string, silenceMs: number): object {
+function buildSessionUpdate(model: string, language: string, silenceMs: number, prompt?: string): object {
     return {
         type: 'session.update',
         session: {
@@ -125,7 +127,7 @@ function buildSessionUpdate(model: string, language: string, silenceMs: number):
             audio: {
                 input: {
                     format: { type: 'audio/pcm', rate: OUTPUT_SAMPLE_RATE },
-                    transcription: { model: 'gpt-transcribe', language },
+                    transcription: { model: 'gpt-transcribe', language, prompt },
                     turn_detection: {
                         type: 'server_vad',
                         silence_duration_ms: silenceMs,
