@@ -62,6 +62,16 @@ describe('connectRealtime', () => {
             type: 'session.update',
             session: { audio: { input: { turn_detection: { silence_duration_ms: 600, create_response: false } } } },
         });
+        expect(socket.sent[0]).not.toHaveProperty('session.audio.input.transcription.prompt');
+    });
+
+    it('passes the transcription prompt in the session update', async () => {
+        const connecting = connectRealtime({ token: 'ek_1', prompt: 'Expect technical terms.' });
+        const socket = FakeSocket.latest;
+        socket.open();
+        socket.receive({ type: 'session.updated' });
+        await connecting;
+        expect(socket.sent[0]).toHaveProperty('session.audio.input.transcription.prompt', 'Expect technical terms.');
     });
 
     it('fails to connect when the socket closes before the session is configured', async () => {
